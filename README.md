@@ -25,6 +25,14 @@ Aucun `npm install` : il faut seulement **Node.js 22.13 ou plus**.
 node --no-warnings server.js        # puis ouvrir http://localhost:3000
 ```
 
+## Tests
+```
+npm test            # tout (21 tests)
+npm run test:back   # API : comptes, tickets, répartitions, cagnottes, sécurité
+npm run test:front  # lecteur de ticket (parser)
+```
+Les tests de l'API lancent le vrai serveur sur une base temporaire : vos données ne sont pas touchées.
+
 ## API
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -62,5 +70,3 @@ Sur Render, un disque persistant demande une offre payante : sans disque, la bas
 - [Tesseract.js](https://github.com/naptha/tesseract.js) 5.1.1 (Apache 2.0), chargé depuis jsDelivr.
 - Polices Google Fonts : Cairo, Quicksand (OFL).
 - Le reste (serveur, API, icônes SVG, animations) est écrit pour ce projet.
-"# SOS_merci" 
-"# SOS_merci" 

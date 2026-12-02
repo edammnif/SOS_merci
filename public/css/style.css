@@ -386,3 +386,11 @@ html[dir=rtl] .trail{transform:scaleX(-1)}
   .mehead .meav.big{width:56px;height:56px}
 }
 @media(prefers-reduced-motion:reduce){.fx.pop,.fx.drive{animation:none}}
+
+/* ================= pied de page : réseaux sociaux ================= */
+.foot{text-align:center;padding:28px max(5vw,16px) 32px}
+.follow{font:700 16px Cairo,sans-serif;color:var(--navy);margin:0 0 12px}
+.socials{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.socials a{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;text-decoration:none;font:700 15px Quicksand,Cairo,sans-serif;border-radius:999px;padding:10px 20px;min-height:44px;transition:transform .15s,box-shadow .15s}
+.socials a:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,119,204,.28)}
+.socials svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

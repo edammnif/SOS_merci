@@ -87,7 +87,7 @@ window.I18N = (function () {
       busShareT: 'Ma part du bus', busShareD: '{amount} mis dans le bus, soit {pct} % du bus.', busNone: "Vous n'avez pas encore mis de dinars dans le bus.",
       withGroups: 'Avec mes cagnottes', togetherT: 'Tous les donateurs ensemble', unlocked: 'Badge débloqué !',
       b1: 'Premier stylo', b2: 'Cahier ouvert', b3: 'Lecteur', b4: 'Trousse complète', b5: 'Cartable', b6: 'Copilote du bus',
-      tipStylo: '1 DT = un stylo', tipCahier: '3 DT = un cahier', tipLivre: '8 DT = un livre', tipCartable: '30 DT = un cartable', tipBus: 'Le bus : 50 000 DT, tous ensemble', heroHint: 'Touchez les objets !'
+      tipStylo: '1 DT = un stylo', tipCahier: '3 DT = un cahier', tipLivre: '8 DT = un livre', tipCartable: '30 DT = un cartable', tipBus: 'Le bus : 50 000 DT, tous ensemble', heroHint: 'Touchez les objets !', followT: "Suivez SOS Villages d'Enfants Tunisie"
     },
 
     ar: {
@@ -172,7 +172,7 @@ window.I18N = (function () {
       busShareT: 'نصيبي من الحافلة', busShareD: '{amount} في الحافلة، أي {pct}% منها.', busNone: 'لم تضع بعد أي دينار في الحافلة.',
       withGroups: 'مع صناديقي', togetherT: 'كل المتبرعين معاً', unlocked: 'شارة جديدة!',
       b1: 'أول قلم', b2: 'كرّاس مفتوح', b3: 'قارئ', b4: 'مقلمة كاملة', b5: 'محفظة', b6: 'مساعد سائق الحافلة',
-      tipStylo: 'دينار = قلم', tipCahier: '3 د.ت = كرّاس', tipLivre: '8 د.ت = كتاب', tipCartable: '30 د.ت = محفظة', tipBus: 'الحافلة: 50000 د.ت، معاً', heroHint: 'المس الأشياء!'
+      tipStylo: 'دينار = قلم', tipCahier: '3 د.ت = كرّاس', tipLivre: '8 د.ت = كتاب', tipCartable: '30 د.ت = محفظة', tipBus: 'الحافلة: 50000 د.ت، معاً', heroHint: 'المس الأشياء!', followT: 'تابعوا قرى الأطفال SOS تونس'
     },
 
     en: {
@@ -257,7 +257,7 @@ window.I18N = (function () {
       busShareT: 'My share of the bus', busShareD: '{amount} put into the bus, that is {pct} % of the bus.', busNone: "You haven't put any dinars into the bus yet.",
       withGroups: 'With my pots', togetherT: 'All donors together', unlocked: 'Badge unlocked!',
       b1: 'First pen', b2: 'Open notebook', b3: 'Reader', b4: 'Full pencil case', b5: 'Backpack', b6: 'Bus co-pilot',
-      tipStylo: '1 DT = a pen', tipCahier: '3 DT = a notebook', tipLivre: '8 DT = a book', tipCartable: '30 DT = a backpack', tipBus: 'The bus: 50,000 DT, all together', heroHint: 'Touch the objects!'
+      tipStylo: '1 DT = a pen', tipCahier: '3 DT = a notebook', tipLivre: '8 DT = a book', tipCartable: '30 DT = a backpack', tipBus: 'The bus: 50,000 DT, all together', heroHint: 'Touch the objects!', followT: "Follow SOS Villages d'Enfants Tunisie"
     }
   };
 

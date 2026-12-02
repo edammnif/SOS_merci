@@ -5,8 +5,13 @@
   "main": "server.js",
   "scripts": {
     "start": "node --no-warnings server.js",
-    "dev": "node --no-warnings --watch server.js"
+    "dev": "node --no-warnings --watch server.js",
+    "test": "node --no-warnings --test test/parser.test.js test/api.test.js",
+    "test:front": "node --no-warnings --test test/parser.test.js",
+    "test:back": "node --no-warnings --test test/api.test.js"
   },
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "license": "MIT"
 }
