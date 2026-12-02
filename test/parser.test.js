@@ -17,7 +17,7 @@ test('ticket d\'exemple : 3 lignes de don = 3 DT', () => {
 });
 
 test('ticket d\'exemple : identifiant unique', () => {
-  assert.equal(P.parseReceipt(SAMPLE).ticket.id, 'MG00136-20261202-T32817');
+  assert.equal(P.parseReceipt(SAMPLE).ticket.id, 'MG136-20261202-T32817');
 });
 
 test('erreurs OCR tolérées : OON VOLONTAT, Hicket No, virgule', () => {
@@ -37,4 +37,15 @@ test('don trouvé mais numéro de ticket illisible', () => {
 
 test('montant illisible : 1 DT par défaut', () => {
   assert.equal(P.parseReceipt('02/12/2026\nTicket No 9999\n1 DON VOLONTAI ???').total, 1);
+});
+
+test('OCR : 0 lu comme 6 ou 8 dans les montants (26.600 → 20, 1.006 → 1)', () => {
+  const r = P.parseReceipt('Magasin 00137\n06/12/2026\nTicket No 70020\n1 DON VOLONTAI 20.600 26.600\n1 DON VOLONTAI 1.000 1.006');
+  assert.equal(r.total, 21);
+});
+
+test('OCR : premier chiffre du magasin mal lu → même identifiant', () => {
+  const a = P.findTicketId('Magasin 00512\n05/12/2026\nTicket No 60231');
+  const b = P.findTicketId('Magasin 60512\n05/12/2026\nTicket No 60231');
+  assert.equal(a.id, b.id);
 });

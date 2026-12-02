@@ -58,6 +58,11 @@ Les tests de l'API lancent le vrai serveur sur une base temporaire : vos donnée
 Railway fournit lui-même la variable `PORT` ; le serveur l'utilise.
 Sur Render, un disque persistant demande une offre payante : sans disque, la base est effacée à chaque redéploiement.
 
+## Administration
+- Page privée : `/admin.html` (comptes, dernières connexions, tickets, cagnottes, export CSV, suppression).
+- Accès : variable `ADMIN_EMAILS` sur Railway, e-mails séparés par des virgules (ex. `edam@exemple.tn,adam@exemple.tn`). Tout autre compte reçoit « Accès réservé ».
+- Les mots de passe ne sont jamais affichés ; les tickets n'apparaissent que par leur empreinte.
+
 ## Sécurité et données (Q5, Q6)
 - Mots de passe hachés avec **scrypt** (sel aléatoire), jamais stockés en clair.
 - Session : jeton aléatoire dans un cookie `HttpOnly`, `SameSite=Lax`, `Secure` en production ; seul son hash est en base.

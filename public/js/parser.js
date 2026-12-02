@@ -15,11 +15,22 @@
   // Montant tunisien : 1.000 / 1,000 / 10.500 (3 décimales = millimes)
   const AMOUNT = /(\d{1,3})[.,](\d{3})(?!\d)/g;
 
+  // L'OCR confond souvent 0 avec 6 ou 8 sur le papier thermique.
+  // Chaque ligne imprime le prix deux fois (prix unitaire, puis total) : on fusionne les deux lectures.
+  function mergeDigits(a, b) {
+    if (a.length !== b.length) return a;
+    let out = '';
+    for (let i = 0; i < a.length; i++) out += a[i] === b[i] ? a[i] : (a[i] === '0' || b[i] === '0') ? '0' : a[i];
+    return out;
+  }
   function lastAmount(line) {
     const all = [...line.matchAll(AMOUNT)];
     if (!all.length) return null;
-    const m = all[all.length - 1];
-    return Number(m[1]) + Number(m[2]) / 1000;
+    const m = all[all.length - 1], prev = all.length > 1 ? all[all.length - 2] : m;
+    const dinars = mergeDigits(m[1], prev[1]);
+    // les dons sont des montants ronds : un 6 ou un 8 dans les millimes est un 0 mal lu (1.006 → 1.000, 2.560 → 2.500)
+    const millimes = mergeDigits(m[2], prev[2]).replace(/[68]/g, '0');
+    return Number(dinars) + Number(millimes) / 1000;
   }
 
   function findDonations(text) {
@@ -42,7 +53,8 @@
     const ticket = t.match(/[a-z]*ket\s*N\s*[o°0º]?\s*[.:]?\s*(\d{3,8})/i);
     const shop = t.match(/Magas\w*\s*([0-9O]{3,6})/i);
     if (!date || !ticket) return null;
-    const shopNo = shop ? shop[1].replace(/O/g, '0') : 'x';
+    // seuls les 3 derniers chiffres du magasin : un premier chiffre mal lu (00512 → 60512) ne crée pas un « nouveau » ticket
+    const shopNo = shop ? shop[1].replace(/O/g, '0').slice(-3) : 'x';
     return {
       id: `MG${shopNo}-${date[3]}${date[2]}${date[1]}-T${ticket[1]}`,
       date: `${date[1]}/${date[2]}/${date[3]}`,

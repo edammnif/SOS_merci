@@ -121,7 +121,7 @@ function renderAuth(fresh) {
         <p class="aerr" id="aErr" role="alert"></p>
         <button class="btn" type="submit">${t('save')}</button>
       </form>
-      <div class="arow"><button class="link" type="button" id="logoutBtn">${t('logout')}</button><button class="link" type="button" id="closeAuth">${t('close')}</button></div>`;
+      <div class="arow"><button class="link" type="button" id="logoutBtn">${t('logout')}</button>${ME.isAdmin ? '<a class="link" href="/admin.html">Administration</a>' : ''}<button class="link" type="button" id="closeAuth">${t('close')}</button></div>`;
   } else {
     const up = authMode === 'register';
     html = `<div class="tabs" role="tablist">

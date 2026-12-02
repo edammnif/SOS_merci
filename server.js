@@ -13,6 +13,9 @@ const SECRET = process.env.SECRET || 'dev-secret-change-me';
 if (PROD && SECRET === 'dev-secret-change-me') console.warn('⚠ Définissez la variable SECRET en production.');
 const PUBLIC = path.join(__dirname, 'public');
 const SESSION_DAYS = 30;
+// Comptes administrateurs : e-mails séparés par des virgules dans la variable ADMIN_EMAILS (Railway)
+const ADMIN_EMAILS = String(process.env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+const isAdmin = user => !!user && ADMIN_EMAILS.includes(String(user.email).toLowerCase());
 
 // Prix DÉMO (les mêmes que dans public/js/data.js) — le serveur recalcule tout lui-même
 const PRICES = { stylo: 1, cahier: 3, crayons: 5, livre: 8, cartable: 30 };
@@ -122,6 +125,26 @@ const q = {
                         COALESCE(SUM(CASE WHEN group_id IS NOT NULL THEN amount END),0) in_groups FROM donations WHERE user_id = ?`)
 };
 
+const qa = {
+  users: db.prepare(`SELECT u.id, u.name, u.email, u.avatar, u.lang, u.created_at,
+      (SELECT MAX(expires_at) FROM sessions s WHERE s.user_id = u.id) AS last_exp,
+      (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > ?) AS active_sessions,
+      (SELECT COUNT(*) FROM donations d WHERE d.user_id = u.id) AS tickets,
+      (SELECT COALESCE(SUM(amount),0) FROM donations d WHERE d.user_id = u.id) AS given
+    FROM users u ORDER BY u.id DESC`),
+  donations: db.prepare(`SELECT d.id, d.amount, d.created_at, d.allocated, d.ticket_hash, u.name AS user_name, u.email AS user_email, g.name AS group_name
+    FROM donations d JOIN users u ON u.id = d.user_id LEFT JOIN groups g ON g.id = d.group_id ORDER BY d.id DESC`),
+  groups: db.prepare(`SELECT g.id, g.name, g.code, g.created_at, u.name AS owner,
+      (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id) AS members,
+      (SELECT COALESCE(SUM(amount),0) FROM donations d WHERE d.group_id = g.id) AS pot
+    FROM groups g JOIN users u ON u.id = g.owner_id ORDER BY g.id DESC`),
+  allocTotals: db.prepare(`SELECT COALESCE(SUM(stylo),0) stylo, COALESCE(SUM(cahier),0) cahier, COALESCE(SUM(crayons),0) crayons,
+      COALESCE(SUM(livre),0) livre, COALESCE(SUM(cartable),0) cartable, COALESCE(SUM(bus),0) bus, COALESCE(SUM(free),0) free FROM allocations`),
+  delUser: db.prepare('DELETE FROM users WHERE id = ?'),
+  delDonation: db.prepare('DELETE FROM donations WHERE id = ?'),
+  delGroup: db.prepare('DELETE FROM groups WHERE id = ?')
+};
+
 function startSession(res, userId) {
   const token = crypto.randomBytes(32).toString('base64url');
   q.insertSession.run(sha(token), userId, Date.now() + SESSION_DAYS * 864e5);
@@ -169,7 +192,7 @@ function meView(user) {
     return { id: d.id, amount: d.amount, date: d.created_at, groupId: d.group_id, groupName: d.group_name,
              alloc: a ? { items: Object.fromEntries(ITEMS.map(k => [k, a[k]])), bus: a.bus, free: a.free } : null };
   });
-  return { user, donations: dons, groups: q.myGroups.all(user.id).map(g => groupView(g, user.id)) };
+  return { user, isAdmin: isAdmin(user), donations: dons, groups: q.myGroups.all(user.id).map(g => groupView(g, user.id)) };
 }
 
 function newCode() {
@@ -236,6 +259,31 @@ async function api(req, res, url) {
   if (!user) return fail(res, 401, 'login-required');
 
   if (m === 'GET' && p === '/api/me') return send(res, 200, meView(user));
+
+  // --- administration : réservée aux e-mails de ADMIN_EMAILS (jamais de mot de passe renvoyé)
+  if (p.startsWith('/api/admin/')) {
+    if (!isAdmin(user)) return fail(res, 403, 'admin-only');
+    if (m === 'GET' && p === '/api/admin/overview') {
+      const now = Date.now(), money = q.statsMoney.get();
+      const users = qa.users.all(now).map(u => ({ id: u.id, name: u.name, email: u.email, avatar: u.avatar, lang: u.lang, created_at: u.created_at,
+        last_login: u.last_exp ? new Date(u.last_exp - SESSION_DAYS * 864e5).toISOString() : null,
+        active_sessions: u.active_sessions, tickets: u.tickets, given: r3(u.given), admin: isAdmin(u) }));
+      const donations = qa.donations.all().map(d => ({ id: d.id, amount: d.amount, created_at: d.created_at, allocated: !!d.allocated,
+        fingerprint: d.ticket_hash.slice(0, 12), user_name: d.user_name, user_email: d.user_email, group_name: d.group_name }));
+      return send(res, 200, { stats: { users: users.length, tickets: money.tickets, donors: money.donors, money: r3(money.money),
+        groups: qa.groups.all().length, items: qa.allocTotals.get() }, users, donations, groups: qa.groups.all() });
+    }
+    if (m === 'POST' && p === '/api/admin/delete') {
+      const id = Number(body.id), type = body.type;
+      if (!Number.isInteger(id)) return fail(res, 400, 'id');
+      if (type === 'user') { if (id === user.id) return fail(res, 400, 'self'); qa.delUser.run(id); }
+      else if (type === 'donation') qa.delDonation.run(id);
+      else if (type === 'group') qa.delGroup.run(id);
+      else return fail(res, 400, 'type');
+      return send(res, 200, { ok: true });
+    }
+    return fail(res, 404, 'not-found');
+  }
 
   if (m === 'PATCH' && p === '/api/me') {
     const name = body.name !== undefined ? cleanName(body.name) : user.name;

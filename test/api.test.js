@@ -30,7 +30,7 @@ function client() {
 
 test.before(async () => {
   server = spawn(process.execPath, ['--no-warnings', path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, PORT, DB_PATH: path.join(DIR, 'test.db'), SECRET: 'test-secret' }, stdio: 'pipe'
+    env: { ...process.env, PORT, DB_PATH: path.join(DIR, 'test.db'), SECRET: 'test-secret', ADMIN_EMAILS: 'edam@test.tn' }, stdio: 'pipe'
   });
   // attendre que le serveur réponde
   for (let i = 0; i < 50; i++) {
@@ -146,6 +146,27 @@ test('sécurité : requête venant d\'un autre site refusée', async () => {
 test('sécurité : impossible de lire les fichiers du serveur', async () => {
   const res = await fetch(BASE + '/..%2fserver.js');
   assert.equal(res.status, 403);
+});
+
+test('admin : page refusée aux autres comptes, visible pour l\'admin, sans mot de passe', async () => {
+  assert.equal((await sarra('GET', '/api/admin/overview')).status, 403);
+  assert.equal((await anon('GET', '/api/admin/overview')).status, 401);
+  const r = await phoneA('GET', '/api/admin/overview');
+  assert.equal(r.status, 200);
+  assert.equal(r.data.users.length, 2);
+  assert.ok(r.data.users.every(u => u.pass_hash === undefined && u.email));
+  assert.ok(r.data.users.find(u => u.email === 'edam@test.tn').last_login);
+  assert.equal(r.data.donations.length, 2);
+  assert.ok(r.data.donations.every(d => d.fingerprint.length === 12 && d.ticket_hash === undefined));
+  assert.equal(r.data.stats.money, 8);
+});
+
+test('admin : supprimer un ticket le rend scannable à nouveau', async () => {
+  const r = await phoneA('GET', '/api/admin/overview');
+  const d = r.data.donations.find(x => x.amount === 5);
+  assert.equal((await sarra('POST', '/api/admin/delete', { type: 'donation', id: d.id })).status, 403);
+  assert.equal((await phoneA('POST', '/api/admin/delete', { type: 'donation', id: d.id })).status, 200);
+  assert.equal((await sarra('POST', '/api/donations', { ticketId: 'MG00136-20261203-T40000', amount: 5 })).status, 201);
 });
 
 test('déconnexion', async () => {

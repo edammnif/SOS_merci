@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin — Merci SOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Page d'administration privée : réservée aux e-mails listés dans ADMIN_EMAILS */
+:root{--cyan:#00AEEF;--blue:#0077CC;--navy:#0E0868;--rose:#C82A45;--ink:#232323;--cloud:#F8FAFC;--line:#E3EAF1;--muted:#5A6472;--soft:#E3F6FD}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cloud);color:var(--ink);font:15px/1.5 Quicksand,system-ui,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font:800 20px Cairo,sans-serif}
+header a{color:var(--cyan);font-weight:700;text-decoration:none}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px)}
+h1{font:800 28px Cairo,sans-serif;color:var(--navy);margin:0 0 4px}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 0 var(--line)}
+.stat b{display:block;font:800 28px Cairo,sans-serif;color:var(--blue);line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 12px}
+.tabs{display:flex;gap:6px;background:var(--soft);border-radius:999px;padding:5px}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;font:700 14px Quicksand,sans-serif;color:var(--navy);cursor:pointer;min-height:40px}
+.tabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(14,8,104,.12)}
+input{font:600 15px Quicksand,sans-serif;padding:10px 14px;border:2px solid var(--line);border-radius:12px;min-height:42px;flex:1 1 220px}
+input:focus{border-color:var(--blue);outline:none}
+.btn{border:0;border-radius:999px;background:var(--blue);color:#fff;font:700 14px Quicksand,sans-serif;padding:9px 18px;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
+.btn.del{background:transparent;color:var(--rose);box-shadow:inset 0 0 0 2px #F2C5CD;padding:5px 12px;min-height:32px;font-size:13px}
+.btn.danger{background:var(--rose)}
+.wrap{background:#fff;border-radius:16px;box-shadow:0 2px 0 var(--line);overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--soft);color:var(--navy);text-align:left;padding:10px 12px;font-weight:700;white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-weight:700;color:var(--navy)}
+td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted)}
+.tag{display:inline-block;background:var(--soft);color:var(--navy);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.tag.ok{background:#DDF5E8;color:#0B6E3D}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.gate{background:#fff;border-radius:20px;padding:28px;max-width:560px;margin:40px auto;text-align:center;box-shadow:0 2px 0 var(--line)}
+.gate h1{margin-bottom:8px}
+dialog{border:0;border-radius:20px;padding:24px;max-width:420px;box-shadow:0 20px 50px rgba(14,8,104,.3)}
+dialog::backdrop{background:rgba(14,8,104,.45)}
+dialog h2{font:800 20px Cairo,sans-serif;color:var(--navy);margin:0 0 8px}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><b>Merci SOS · Administration</b><span><span id="who"></span> · <a href="/">Retour au site</a></span></header>
+<main>
+  <div class="gate" id="gate" hidden></div>
+
+  <section id="app" hidden>
+    <h1>Tableau de bord</h1>
+    <p class="muted">Données réelles enregistrées sur le serveur. Les mots de passe ne sont jamais affichés (seule leur empreinte est stockée). Les tickets sont identifiés par une empreinte anonyme, jamais par leur numéro.</p>
+    <div class="stats" id="stats"></div>
+
+    <div class="bar">
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="users" class="on">Comptes</button>
+        <button type="button" data-tab="donations">Tickets</button>
+        <button type="button" data-tab="groups">Cagnottes</button>
+      </div>
+      <input id="q" type="search" placeholder="Rechercher (nom, e-mail, cagnotte…)" aria-label="Rechercher">
+      <button class="btn ghost" id="csv" type="button">Exporter en CSV</button>
+      <button class="btn ghost" id="reload" type="button">Actualiser</button>
+    </div>
+    <div class="wrap"><table id="table"></table></div>
+    <p class="note">« Dernière connexion » = date de la dernière ouverture de session sur un appareil. Supprimer un compte supprime aussi ses tickets, ses cagnottes et ses sessions.</p>
+  </section>
+</main>
+
+<dialog id="confirm"><h2 id="cTitle"></h2><p id="cText" class="muted"></p>
+  <div class="row"><button class="btn ghost" id="cNo" type="button">Annuler</button><button class="btn danger" id="cYes" type="button">Supprimer</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dt = s => { if (!s) return '—'; const d = new Date(String(s).includes('T') ? s : String(s).replace(' ', 'T') + 'Z'); return d.toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }); };
+const dtn = n => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+let DATA = null, tab = 'users';
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(d.error || 'server'); e.status = r.status; throw e; }
+  return d;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+
+// colonnes de chaque onglet : [titre, valeur, classe]
+const COLS = {
+  users: [['#', u => u.id, 'n'], ['Prénom', u => u.name], ['E-mail', u => u.email], ['Inscrit le', u => dt(u.created_at)], ['Dernière connexion', u => dt(u.last_login)],
+          ['Sessions actives', u => u.active_sessions, 'n'], ['Tickets', u => u.tickets, 'n'], ['Total donné (DT)', u => dtn(u.given), 'n'], ['Langue', u => u.lang]],
+  donations: [['#', d => d.id, 'n'], ['Date', d => dt(d.created_at)], ['Montant (DT)', d => dtn(d.amount), 'n'], ['Donateur', d => d.user_name], ['E-mail', d => d.user_email],
+              ['Cagnotte', d => d.group_name || '—'], ['Réparti', d => d.allocated ? 'oui' : 'non'], ['Empreinte du ticket', d => d.fingerprint, 'mono']],
+  groups: [['#', g => g.id, 'n'], ['Nom', g => g.name], ['Code', g => g.code, 'mono'], ['Créée par', g => g.owner], ['Membres', g => g.members, 'n'], ['Cagnotte (DT)', g => dtn(g.pot), 'n'], ['Créée le', g => dt(g.created_at)]]
+};
+const DEL = { users: 'user', donations: 'donation', groups: 'group' };
+
+function rows() {
+  const q = $('#q').value.trim().toLowerCase();
+  const list = DATA[tab] || [];
+  return q ? list.filter(r => Object.values(r).some(v => String(v ?? '').toLowerCase().includes(q))) : list;
+}
+function renderStats() {
+  const s = DATA.stats, it = s.items || {};
+  const supplies = ['stylo', 'cahier', 'crayons', 'livre', 'cartable'].reduce((a, k) => a + (it[k] || 0), 0);
+  $('#stats').innerHTML = [[s.users, 'comptes'], [s.tickets, 'tickets enregistrés'], [s.donors, 'donateurs'], [dtn(s.money) + ' DT', 'dons réels'], [s.groups, 'cagnottes'], [supplies, 'fournitures choisies'], [dtn(it.bus || 0) + ' DT', 'mis dans le bus']]
+    .map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+function renderTable() {
+  const cols = COLS[tab], list = rows();
+  const head = '<tr>' + cols.map(c => `<th>${esc(c[0])}</th>`).join('') + '<th></th></tr>';
+  const body = list.length ? list.map(r => '<tr>' + cols.map(c => {
+      let v = esc(c[1](r));
+      if (tab === 'users' && c[0] === 'E-mail' && r.admin) v += ' <span class="tag">admin</span>';
+      if (tab === 'donations' && c[0] === 'Réparti') v = `<span class="tag ${r.allocated ? 'ok' : ''}">${v}</span>`;
+      return `<td class="${c[2] || ''}">${v}</td>`;
+    }).join('') + `<td><button class="btn del" type="button" data-del="${r.id}">Supprimer</button></td></tr>`).join('')
+    : `<tr><td class="empty" colspan="${cols.length + 1}">Rien à afficher.</td></tr>`;
+  $('#table').innerHTML = head + body;
+}
+async function load() {
+  try {
+    DATA = await api('GET', '/api/admin/overview');
+    $('#gate').hidden = true; $('#app').hidden = false;
+    renderStats(); renderTable();
+  } catch (e) {
+    $('#app').hidden = true; $('#gate').hidden = false;
+    $('#gate').innerHTML = e.status === 401
+      ? `<h1>Connexion nécessaire</h1><p class="muted">Connectez-vous sur le site avec un compte administrateur, puis revenez sur cette page.</p><p><a class="btn" href="/" style="text-decoration:none;display:inline-block">Aller sur le site</a></p>`
+      : e.status === 403
+      ? `<h1>Accès réservé</h1><p class="muted">Ce compte n'est pas administrateur. Ajoutez son e-mail à la variable <b>ADMIN_EMAILS</b> sur Railway, puis rechargez.</p>`
+      : `<h1>Serveur indisponible</h1><p class="muted">Réessayez dans un instant.</p>`;
+  }
+}
+async function whoami() { try { const me = await api('GET', '/api/me'); $('#who').textContent = me.user.email; } catch (e) {} }
+
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); renderTable();
+}));
+$('#q').addEventListener('input', renderTable);
+$('#reload').addEventListener('click', () => load().then(() => toast('Données actualisées')));
+
+// export CSV de l'onglet affiché (avec le filtre de recherche)
+$('#csv').addEventListener('click', () => {
+  const cols = COLS[tab], list = rows();
+  const cell = v => { const s = String(v ?? ''); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csv = '﻿' + [cols.map(c => cell(c[0])).join(';'), ...list.map(r => cols.map(c => cell(c[1](r))).join(';'))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `merci-sos-${tab}-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// suppression avec confirmation
+let pending = null;
+$('#table').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const id = +b.dataset.del, r = DATA[tab].find(x => x.id === id);
+  pending = { type: DEL[tab], id };
+  $('#cTitle').textContent = tab === 'users' ? `Supprimer le compte de ${r.name} ?` : tab === 'donations' ? `Supprimer le ticket n° ${id} (${dtn(r.amount)} DT) ?` : `Supprimer la cagnotte « ${r.name} » ?`;
+  $('#cText').textContent = tab === 'users' ? 'Ses tickets, ses choix, ses cagnottes et ses sessions seront supprimés. Action définitive.'
+    : tab === 'donations' ? 'Le ticket pourra être scanné à nouveau. Action définitive.' : 'Les tickets mis dans cette cagnotte redeviennent « à répartir ». Action définitive.';
+  $('#confirm').showModal();
+});
+$('#cNo').addEventListener('click', () => $('#confirm').close());
+$('#cYes').addEventListener('click', async () => {
+  $('#confirm').close();
+  try { await api('POST', '/api/admin/delete', pending); toast('Supprimé'); load(); }
+  catch (e) { toast(e.message === 'self' ? 'Impossible de supprimer votre propre compte ici' : 'Échec de la suppression'); }
+});
+
+whoami(); load();
+}
+</script>
+</body>
+</html>
