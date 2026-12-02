@@ -1,0 +1,3 @@
+/* Texte OCR réel du ticket d'exemple (Tesseract, fra).
+   Utilisé UNIQUEMENT en secours si la lecture en direct échoue pendant la démo. */
+window.SAMPLE_OCR = "MG PROXI ARIANA ! SSOGHRA\nAVENUE FETHI ZOUR ER\n\n1 SAC DE CAISS 0,250 0,250\n\\ BOUTEILL JUS 5,600 3.300\n1 BOUTEILL JUS 5,€00 5.300\n1 BOUTEILL JUS 5,400 5.300\n\\ CHIPS P/T PA 2,190 2,790\n1 CHIPS SMOKE/ 4,190 4,790\n1 TIMBRE 100.M O.'00  ü,100\n1 OON VOLONTAT 1.00 1.000\n1 DON VOLONTAT 1.000 1,000\n1 DON VOLONTAI 1.(00 1.000\n\n= | DURE 26.830\nESPECES 26,830\nMagasin 00136 Caisse N° 0(2\n02/12/2026 / 13:56:24\nCaissier lc Hicket No 32817\n\nben\n\nPC CL LEEDS CL\n\nD\nUN eu nu on nn en nn en\n\n";

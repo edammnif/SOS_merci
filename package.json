@@ -1,0 +1,12 @@
+{
+  "name": "merci-sos",
+  "version": "3.0.0",
+  "description": "Merci SOS — site de remerciement pour les donateurs de l'opération « 1 dinar » de SOS Villages d'Enfants Tunisie (prototype hackathon Code for a Cause, SOS SUP'COM).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --watch server.js"
+  },
+  "engines": { "node": ">=22.13" },
+  "license": "MIT"
+}

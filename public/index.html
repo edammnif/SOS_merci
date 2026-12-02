@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merci — SOS Villages d'Enfants</title>
+<meta name="description" content="Prototype hackathon : scannez votre ticket et découvrez ce que votre don volontaire SOS offre aux enfants.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Règle du cahier des charges : chaque page dit que c'est un prototype -->
+<div class="proto" data-i18n="proto"></div>
+
+<header class="top">
+  <a class="brand" href="#accueil">
+    <img src="assets/logo-sos.jpg" alt="Logo SOS Villages d'Enfants" width="44" height="44">
+    <span><b data-i18n="brandName"></b><small data-i18n="brandSub"></small></span>
+  </a>
+  <nav class="nav" aria-label="Navigation">
+    <a href="#accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome"></span></a>
+    <a href="#scanner" data-v="scanner"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg><span data-i18n="navScan"></span></a>
+    <a href="#progression" data-v="progression"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navProg"></span></a>
+    <a href="#operation" data-v="operation"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9.5 10.5 12 8"/></svg><span data-i18n="navOp"></span></a>
+  </nav>
+  <div class="tools">
+    <div class="langwrap">
+      <button class="langbtn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Langue / اللغة / Language">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.8 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.8-3.8-9S9.5 5.7 12 3z"/></svg>
+        <span id="langCode">FR</span>
+      </button>
+      <div class="langmenu" id="langMenu" hidden></div>
+    </div>
+    <button class="me" id="meBtn" type="button" aria-label="Profil"></button>
+    <button class="btn sm signin" id="signInBtn" type="button" data-i18n="signIn" hidden></button>
+  </div>
+</header>
+
+<main>
+<!-- ================= ACCUEIL ================= -->
+<section class="view" id="v-accueil">
+  <div class="hero band">
+    <div class="hero-txt">
+      <p class="hello" id="hello" hidden></p>
+      <p class="ar" dir="rtl" lang="ar">دينارك... يساهم في قرايتهم</p>
+      <h1 data-i18n="heroTitle"></h1>
+      <p class="lead" data-i18n="heroLead"></p>
+      <div class="actions">
+        <a class="btn" href="#scanner" data-i18n="btnScan"></a>
+        <a class="btn ghost" href="#progression" data-i18n="btnProg"></a>
+      </div>
+    </div>
+    <div class="hero-pic" id="heroPic"></div>
+  </div>
+
+  <div class="band quotes-band">
+    <div class="quotes" id="quotes" aria-live="polite"></div>
+    <div class="dots" id="qdots"></div>
+  </div>
+
+  <div class="band">
+    <h2 data-i18n="aboutT"></h2>
+    <p class="muted narrow" data-i18n="aboutD"></p>
+    <div class="facts" id="facts"></div>
+    <p class="src"><a href="https://www.sosve.tn" target="_blank" rel="noopener" data-i18n="factsSrc"></a></p>
+  </div>
+
+  <div class="band two">
+    <a class="choice" href="#scanner">
+      <span class="ci"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg></span>
+      <b data-i18n="btnScan"></b>
+      <span data-i18n="chScanD"></span>
+    </a>
+    <a class="choice alt" href="#progression">
+      <span class="ci"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <b data-i18n="chProgT"></b>
+      <span data-i18n="chProgD"></span>
+    </a>
+  </div>
+</section>
+
+<!-- ================= SCANNER ================= -->
+<section class="view" id="v-scanner" hidden>
+  <div class="band scan-band"><div id="scanStage"></div></div>
+</section>
+
+<!-- ================= PROGRESSION ================= -->
+<section class="view" id="v-progression" hidden>
+  <div class="band mepanel" id="mePanel"></div>
+
+  <div class="band" id="mineBand" hidden>
+    <h2 id="mineTitle"></h2>
+    <div id="mine"></div>
+  </div>
+
+  <div class="band dark">
+    <p class="demo-tag" data-i18n="demoTag"></p>
+    <p class="kicker" data-i18n="togetherT"></p>
+    <h2 id="progTitle"></h2>
+    <div class="bigbar" id="bigbar"><div class="fill"></div></div>
+    <div class="milestones" id="milestones"></div>
+    <div class="kpis" id="kpis"></div>
+    <p class="realline" id="realLine"></p>
+  </div>
+
+  <div class="band">
+    <h2 data-i18n="roadT"></h2>
+    <p class="muted" data-i18n="roadD"></p>
+    <div class="road" id="road" dir="ltr"></div>
+  </div>
+
+  <div class="band">
+    <h2 data-i18n="boughtT"></h2>
+    <div class="items-grid" id="itemsDone"></div>
+  </div>
+
+  <div class="band soft">
+    <h2 data-i18n="groupsT"></h2>
+    <p class="muted narrow" data-i18n="groupsD"></p>
+    <div id="groups"></div>
+    <div id="groupForms">
+      <form class="newgroup" id="newGroup">
+        <input id="gName" maxlength="40" data-i18n-ph="groupPh" aria-label="Nom de la cagnotte">
+        <button class="btn" type="submit" data-i18n="create"></button>
+      </form>
+      <form class="newgroup" id="joinGroup">
+        <input id="gCode" maxlength="9" data-i18n-ph="codePh" aria-label="Code" dir="ltr" autocapitalize="characters">
+        <button class="btn ghost" type="submit" data-i18n="join"></button>
+      </form>
+    </div>
+    <p id="groupsLogin" hidden><button class="btn" type="button" data-auth="login" data-i18n="loginToGroups"></button></p>
+  </div>
+
+</section>
+
+<!-- ================= OPÉRATION 1 DINAR ================= -->
+<section class="view" id="v-operation" hidden>
+  <div class="band">
+    <p class="ar" dir="rtl" lang="ar">تبرع بدينار أو أكثر في الكاسة</p>
+    <h1 data-i18n="opT"></h1>
+    <p class="lead narrow" data-i18n="opLead"></p>
+    <figure class="poster"><img src="assets/campagne-large.jpg" alt="Affiche officielle de la campagne SOS « دينارك... يساهم في قرايتهم », partenaires Géant, Carrefour, Monoprix, MG" loading="lazy"><figcaption data-i18n="posterCap"></figcaption></figure>
+  </div>
+  <div class="band soft">
+    <h2 data-i18n="howT"></h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+  <div class="band">
+    <div class="why">
+      <div class="why-num" dir="ltr">0</div>
+      <p data-i18n="whyD"></p>
+    </div>
+    <ul class="info">
+      <li><b data-i18n="iPartners"></b> Géant, Carrefour, Monoprix, MG</li>
+      <li><b data-i18n="iDuration"></b><span data-i18n="iDurationV"></span></li>
+      <li><b data-i18n="iAuth"></b><span data-i18n="iAuthV"></span></li>
+      <li><b data-i18n="iContact"></b> <span dir="ltr">58 371 002</span> · <a href="https://www.sosve.tn" target="_blank" rel="noopener">sosve.tn</a></li>
+    </ul>
+    <p class="src" data-i18n="opSrc"></p>
+    <p class="note" data-i18n="opNote"></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot1"></p>
+  <p data-i18n="foot2"></p>
+</footer>
+
+<!-- ================= COMPTE : connexion / inscription / profil ================= -->
+<div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="wcard">
+    <div class="wside">
+      <img src="assets/logo-sos.jpg" alt="Logo SOS Villages d'Enfants" width="120" height="120">
+      <p class="ar" dir="rtl" lang="ar">لا ينبغي لأي طفل أن يكبر وحيدًا</p>
+      <div class="wlangs" id="wLangs"></div>
+    </div>
+    <div class="wform" id="authBox"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+<script src="js/i18n.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/sample-ocr.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
